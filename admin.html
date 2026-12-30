@@ -256,9 +256,10 @@
     }
 
     function initDashboard() {
-      db.collection('settings').doc('hourly_rate').onSnapshot((doc) => {
-        const val = doc.exists ? doc.data().value : (localStorage.getItem('court_hourly_rate') || '250');
-        if (document.getElementById('hourlyRateInput')) document.getElementById('hourlyRateInput').value = val;
+      db.collection('settings').doc('rates').onSnapshot((doc) => {
+        if (!doc.exists) return;
+        document.getElementById('dayRateInput').value = doc.data().day_rate;
+        document.getElementById('nightRateInput').value = doc.data().night_rate;
       });
 
       const startSel = document.getElementById('startTime');
@@ -570,9 +571,12 @@
   });
   await batch.commit();
 
-  // 2. Safely read Day and Night Rates from inputs
-  const dayRate = parseFloat(document.getElementById('dayRateInput')?.value) || 200;
-  const nightRate = parseFloat(document.getElementById('nightRateInput')?.value) || 250;
+    // 2. Add up the price saved with each booked slot
+  const totalCalculatedAmount = globalBookings
+    .filter(b => idsArray.includes(b.id))
+    .reduce((sum, b) => sum + (Number(String(b.price || '').replace(/[^0-9.]/g, '')) || 0), 0);
+
+  const totalAmountFormatted = `₱${totalCalculatedAmount}`;
 
   // 3. Calculate total price per slot based on time
   // Calculate total price per slot based on time
