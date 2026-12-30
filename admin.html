@@ -578,31 +578,6 @@
 
   const totalAmountFormatted = `₱${totalCalculatedAmount}`;
 
-  // 3. Calculate total price per slot based on time
-  // Calculate total price per slot based on time
-let totalCalculatedAmount = 0;
-if (Array.isArray(slotsArray) && slotsArray.length > 0) {
-  slotsArray.forEach(slot => {
-    const startStr = slot.split(' - ')[0].trim(); // e.g. "05:00 AM"
-    const timeParts = startStr.split(' ')[0].split(':'); // ["05", "00"]
-    let hour = parseInt(timeParts[0], 10);
-    const isPM = startStr.includes('PM');
-
-    if (isPM && hour !== 12) hour += 12;
-    if (!isPM && hour === 12) hour = 0;
-
-    // Day rate: 5 AM (5) to 4 PM (16)
-    if (hour >= 5 && hour < 17) {
-      totalCalculatedAmount += dayRate;
-    } else {
-      totalCalculatedAmount += nightRate;
-    }
-  });
-} else {
-  totalCalculatedAmount = dayRate;
-}
-
-  const totalAmountFormatted = `₱${totalCalculatedAmount}`;
 
   // 4. Send email notification to client
   await sendClientNotification(email, name, dateLabel, timeLabel, newStatus === 'approved', phone, gcash, totalAmountFormatted, 'GCash', 'Court Booking');
